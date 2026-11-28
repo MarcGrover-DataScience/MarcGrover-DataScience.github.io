@@ -75,14 +75,58 @@ Topic modelling is used across many sectors. Practical examples showing where it
 **Consultation responses**: Public bodies summarise thousands of free-text responses to a consultation into themes, with the weighting of each theme made explicit and open to challenge.
 
 
-
 ## Methodology:  
 
-Details of the methodology applied in the project.
+### 1. Dataset
+
+The **20 Newsgroups** corpus, originally collected by Ken Lang and bundled with scikit-learn ([scikit-learn.org/stable/datasets/real_world.html#the-20-newsgroups-text-dataset](https://scikit-learn.org/stable/datasets/real_world.html#the-20-newsgroups-text-dataset)): 18,846 Usenet posts from 1993–94 across 20 newsgroups (628 to 999 posts each), covering computing, sport, science, religion and politics. The train and test splits are combined, since LDA is unsupervised and the full corpus gives the model the most text to learn from. Headers, footers and quoted replies are removed, because they contain email addresses, server names and quoted text, and left in they would make the model group posts by author or routing instead of by what they discuss.
+
+Known issues shape the analysis. Posts are short (median 83 words, and 31.3% have fewer than 50), 535 contain no letters at all, and 57 are exact duplicates. The text is conversational and often opinionated, much of it is informal, and the newsgroups overlap (several cover computing, and several religion or politics). The newsgroup labels are used only in the final check.
+
+### 2. Preprocessing and vocabulary
+
+Each post is lowercased, reduced to letters only (3 to 15 per word), stripped of stop words and lemmatised. The vocabulary is then filtered, and the result is converted to raw word counts. Documents are removed at three points: exact duplicates, long documents with very few stop words (tables, code listings and encoded files, which would carry disproportionate weight because every word counts towards the topic estimates), and documents left with fewer than 10 content words after cleaning. The vocabulary keeps words that appear in at least 20 documents and in no more than half of them.
+
+### 3. Choosing the number of topics
+
+K = 5, 10, 15, 20, 25 and 30 were each fitted with three random seeds and compared on three kinds of evidence: **c_v coherence**, **stability** (how similar the topics found by different seeds are, measured by matching topics between runs using the cosine similarity of their word distributions), and **reading the topics**. Perplexity is not used because it correlates poorly with how interpretable topics are to people.
+
+### 4. The final model, reproducibility and labelling
+
+The final model uses the chosen K with more training passes. Two further models with different seeds then test it: for every topic, the most similar topic in each of the other models is found, and a topic is called *reproduced* if that similarity is at least 0.70 in both. Reading what the other seeds found in place of each weaker topic separates a real theme drawn differently from a topic that appears to be an artefact of one run, giving three tiers. Each topic is then given a short plain-English label, and two topics that proved to cover the same theme are reported together (see Key decisions).
+
+### 5. Checking against the newsgroups
+
+Every post's mix of themes is averaged within each newsgroup, and each theme's share in a newsgroup is divided by its share in the whole corpus. This ratio, called *lift*, shows how much more common a theme is in a newsgroup than overall. An interactive pyLDAvis explorer and a table of distances between topics provide a further view of how the topics relate.
+
+### 6. Key methodological decisions
+
+- **Counts, not TF-IDF.** LDA models word counts, so common words are handled by stop-word removal and the vocabulary filter instead.
+- **Preprocessing was refined iteratively.** The most frequent words after the first run were generic verbs and fragments of email addresses, so the stop-word list was extended in steps, and each addition was justified by the previous output. A lemmatisation artefact was found and fixed: "bit" had become "bite" and "ground" had become "grind". This is the iteration the [Data Science Workflow](https://marcgrover-datascience.github.io/data-science-workflow/) page describes.
+- **The length filter applies after cleaning.** Stop-word removal shrinks documents, so a 20-word post may have only 8 content words left.
+- **K was chosen by interpretability, not by score.** The reasoning is given in the Results, because coherence could not separate the candidates.
+- **Mixtures are averaged, not assigned.** A hard "which theme wins" assignment would be dominated by general chatter, so the newsgroup comparison uses average shares.
+- **Two sport topics are reported as one theme.** The grouping was made after seeing the newsgroup comparison, so it is a post-hoc presentation choice, and the model itself is unchanged.
+- **Everything is reproducible.** All random processes use fixed seeds, the library versions are recorded in the script, and the full analysis runs on a CPU-only laptop in about 14 minutes (about 30 minutes when the machine is under load), giving identical results on every run.
 
 ## Results:
 
-Results from the project related to the business objective.
+*The corpus is 1990s Usenet text, so the posts, and some of the topic words shown below, include strong language and contested subjects. Both are reported as the data presents them.*
+
+**The Corpus and Preprocessing**
+
+Posts are short and strongly right-skewed: the median is 83 words and the mean 194.4, with a 99th percentile of 1,780 words and a maximum of 38,598. On a log scale the distribution is roughly symmetric.
+
+![01_document_length_distribution](https://marcgrover-datascience.github.io/topic-modelling/01_document_length_distribution.png)
+
+*Figure 1: Document length, on a linear scale (left, clipped at the 99th percentile) and a log scale (right)*
+
+| Step                                                    | Documents remaining |
+| ------------------------------------------------------- | ------------------- |
+| Posts loaded                                            | 18,846              |
+| After removing 57 exact duplicates                      | 18,789              |
+| After removing 42 long non-prose documents              | 18,747              |
+| After removing 2,445 documents under 10 cleaned tokens  | **16,302** (86.5%)  |
 
 ## Conclusions:
 
