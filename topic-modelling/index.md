@@ -2,7 +2,7 @@
 
 layout: default
 
-title: Project (LDA Topic Modelling)
+title: Message Topic Identification (LDA Topic Modelling)
 
 permalink: /topic-modelling/
 
