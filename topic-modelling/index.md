@@ -128,6 +128,100 @@ Posts are short and strongly right-skewed: the median is 83 words and the mean 1
 | After removing 42 long non-prose documents              | 18,747              |
 | After removing 2,445 documents under 10 cleaned tokens  | **16,302** (86.5%)  |
 
+The vocabulary falls from 63,386 distinct words to 6,020 after filtering, giving 1,259,663 tokens. The median document has just 36 content words after cleaning, which matters later, because short documents give unreliable topic mixtures. Retention is similar across newsgroups, from 80.2% (rec.motorcycles) to 92.3% (soc.religion.christian), so no newsgroup was disproportionately lost.
+
+**Choosing the Number of Topics**
+
+| K  | Mean c_v coherence (3 seeds) | Range across seeds | Topic stability |
+| -- | ---------------------------- | ------------------ | --------------- |
+| 5  | 0.557                        | 0.548 to 0.574     | 0.884           |
+| 10 | 0.638                        | 0.613 to 0.670     | 0.777           |
+| 15 | 0.640                        | 0.619 to 0.671     | 0.671           |
+| 20 | 0.632                        | 0.621 to 0.639     | 0.601           |
+| 25 | **0.655**                    | 0.636 to 0.672     | 0.629           |
+| 30 | 0.646                        | 0.638 to 0.654     | 0.593           |
+
+![02_coherence_by_k](https://marcgrover-datascience.github.io/topic-modelling/02_coherence_by_k.png)
+
+*Figure 2: Mean coherence by number of topics, by seed (left), and the coherence of each individual topic for the first seed (right)*
+
+Coherence rises from 0.557 at K = 5 to 0.638 at K = 10 and then stays within 0.632 to 0.655, a range of 0.023, which is no larger than the 0.016 to 0.057 spread between seeds at a single K. **Coherence therefore cannot separate K = 10 to 30**, and a single seed would have misled: seeds 42 and 43 rank K = 25 highest, but seed 44 ranks K = 15 (0.671) and K = 10 (0.670) above K = 25 (0.636). Stability falls as K rises, from 0.884 at K = 5 to about 0.6 from K = 20.
+
+K = 25 was chosen by reading the topics. At K = 15 (seed 42) one topic combined Armenian–Turkish history with guns and FBI vocabulary, and another combined for-sale posts with email and cars. At K = 25 these separate, along with devotional religion and atheism-and-argument. The cost is lower stability and more weak topics, which the next section measures topic by topic.
+
+**The Final Model and Its Reproducibility**
+
+The final K = 25 model was fitted with 20 passes on three seeds (mean coherence 0.663, 0.678 and 0.647, against 0.658, 0.672 and 0.636 at 10 passes). For each topic in the first model, the most similar topic in each of the other two was found. **13 of the 25 topics were reproduced** (similarity of at least 0.70 in both), the quartiles of the reproducibility scores were 0.50, 0.73 and 0.83, and coherence and reproducibility were correlated at 0.68. Reading what the other seeds found in place of each of the 12 weaker topics gave three tiers. Reporting the two sport topics (see below) as one theme gives 24 themes:
+
+| Tier                                  | Topics | Themes | Share of the average document | Largest component in | What it means                                                                                                  |
+| ------------------------------------- | ------ | ------ | ----------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Tier 1: reproduced                    | 13     | 13     | 68.8%                         | 12,959 documents     | Found by every seed (for example space 0.90, image files 0.92, Armenian–Turkish history 0.91)                   |
+| Tier 2: real theme, boundaries vary   | 7      | 6      | 19.5%                         | 2,424 documents      | The other seeds find the same subject, but merged with another theme or blended with generic words              |
+| Tier 3: not reproduced                | 5      | 5      | 11.7%                         | 919 documents        | The other seeds' closest topics are unrelated or diffuse, so the topic looks like an artefact of one run       |
+
+Tier 1 is a rule. The line between Tiers 2 and 3 is a judgement made by reading the word lists. One seed, for example, merged four of the primary topics (markets, engineering, for-sale and cars) into a single mixed topic, so much of the weak reproducibility comes from one seed drawing a different split, not from four independent failures.
+
+![03_topic_word_bars](https://marcgrover-datascience.github.io/topic-modelling/03_topic_word_bars.png)
+
+*Figure 3: The ten most probable words of each of the 25 topics, coloured by tier, with reproducibility and coherence in each title*
+
+![04_topic_prevalence](https://marcgrover-datascience.github.io/topic-modelling/04_topic_prevalence.png)
+
+*Figure 4: The share of the average document taken by each theme (left), and the number of documents in which it is the largest component (right)*
+
+Two findings stand out.
+
+- **The largest theme is not a subject.** General discussion (people, time, seem, something, point, might) takes 23.6% of the average document and is the largest component in 5,116 of the 16,302 documents (31.4%). Even when words are re-ranked to favour distinctive ones, its most relevant words remain conversational hedges (*seem, something, might, sure, anything, wrong, actually*). Together with the second generic theme, personal narrative (4.7%), about 28% of the average document is conversation that no content plan could address.
+- **Documents really are mixtures.** The median document's largest topic has a probability of only 0.39, and in 78.8% of documents no topic reaches 50%. Short documents and learned priors flatten the mixtures, so this should be read as an indication, not a measurement.
+
+![06_example_document_topic_mixture](https://marcgrover-datascience.github.io/topic-modelling/06_example_document_topic_mixture.png)
+
+*Figure 5: One post, shared between image files (40%) and computer hardware (36%), with some general discussion (17%)*
+
+**Checking the Themes Against the Newsgroups**
+
+![05_topic_vs_newsgroup_heatmap](https://marcgrover-datascience.github.io/topic-modelling/05_topic_vs_newsgroup_heatmap.png)
+
+*Figure 6: Lift (a theme's share in a newsgroup divided by its share in the whole corpus) for each newsgroup and theme*
+
+The model never saw the newsgroup labels, yet **every newsgroup has at least one theme with a lift of 4.2 or more**:
+
+| Newsgroup              | Strongest theme                     | Lift  | Share of the newsgroup's posts |
+| ---------------------- | ----------------------------------- | ----- | ------------------------------ |
+| sci.crypt              | Encryption and privacy              | 12.3x | 28%                            |
+| talk.politics.mideast  | Armenian–Turkish history            | 11.6x | 12%                            |
+| sci.space              | Space and NASA                      | 9.9x  | 22%                            |
+| soc.religion.christian | Christianity and the church         | 9.1x  | 29%                            |
+| sci.med                | Medicine and drugs                  | 7.9x  | 17%                            |
+| comp.graphics          | Image files and graphics            | 7.6x  | 25%                            |
+| misc.forsale           | Items for sale                      | 6.6x  | 25%                            |
+| rec.sport.hockey       | Sport (hockey, baseball, general)   | 5.4x  | 46%                            |
+| comp.sys.mac.hardware  | Computer hardware                   | 4.7x  | 30%                            |
+| talk.politics.misc     | US government and politics          | 4.2x  | 12%                            |
+
+Over half of the weight of the encryption (65.7%), Armenian–Turkish history (60.0%), space (52.8%) and Christianity (51.3%) topics comes from a single newsgroup. Three themes are tied to no newsgroup at all (general discussion 6.1%, email and mailing lists 10.8%, personal narrative 9.3%, close to the 5% an even spread would give), which is what a register of writing, as opposed to a subject, looks like.
+
+- **The soft view recovers what the hard view loses.** Assigning each post to its largest theme makes general discussion the most common label in **8 of the 20 newsgroups** (alt.atheism 59% of posts, talk.politics.misc 52%, talk.politics.guns 50%, talk.religion.misc 50% and sci.med 47%, for example), even though sci.med's average-share view gives medicine a lift of 7.9.
+- **Related newsgroups share themes.** The Mac and PC hardware newsgroups both load on computer hardware (4.7x and 5.6x), Windows and X on the same software theme (4.8x and 6.5x), and cars and motorcycles on one theme (6.6x and 5.3x), so the model recovers fewer distinct thematic areas than there are newsgroups.
+- **Tier 3 is not the same as meaningless.** The engineering and systems topic did not reproduce across seeds, but it is tied to sci.electronics at 4.9x. Reproducibility and external alignment measure different things.
+
+**Grouping the Sport Topics**
+
+Two topics (ice hockey and NHL; baseball and sport talk) were reported together as one theme. The baseball newsgroup loads on both (5.1x and 4.8x), and the hockey topic loads on hockey at 9.8x and baseball at 5.1x, because its vocabulary includes general sport words (game, team, play, player, win, season). After grouping, the combined theme is the largest component of 76% of hockey posts and 69% of baseball posts, where before the baseball newsgroup was dominated by general discussion (37%). The grouping was decided after seeing this comparison, so it is a post-hoc presentation choice. The model's relevance ranking suggests it discards a real distinction, with NHL cities (*detroit, vancouver*) distinctive to one topic and pitching terms (*pitch, bat, catcher*) to the other, which this project simply does not need.
+
+**The Interactive Explorer and the Distances Between Topics**
+
+An interactive pyLDAvis explorer of the 25 topics is available here: [07_pyLDAvis_topics.html](https://marcgrover-datascience.github.io/topic-modelling/07_pyLDAvis_topics.html) (an internet connection is needed to display it). pyLDAvis's default map projection failed on the current numpy version with a numerical error, so metric multidimensional scaling was used instead. A map is a two-dimensional projection, so the distances between topics were also calculated directly (Jensen–Shannon distance, where the median pair is 0.92):
+
+- The closest pair is Windows and software with image files (0.74), which overlap on the map.
+- The two religion topics, Christianity and atheism, are mutual second-nearest neighbours (0.83), closer than the map suggests.
+- The two sport topics are 0.91 apart. The baseball topic is nearer the generic topics (0.79 and 0.81) than to hockey, since its most frequent words (year, last, time, back, day) are generic.
+- Programming fragments and computer hardware appear close on the map but are 0.92 apart (the median), although both are near the software and image-file topics. The map is a guide to the structure, and the numbers are the check.
+
+
+
+
+
 ## Conclusions:
 
 Conclusions from the project findings and results.
