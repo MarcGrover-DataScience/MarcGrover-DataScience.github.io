@@ -23,7 +23,11 @@ The [Zero-Shot Classification](https://marcgrover-datascience.github.io/zero-sho
 - **Which of the discovered themes can be trusted?** A model started from a different random seed finds slightly different topics, and a theme that only one run finds is a weaker finding than one that every run finds. The newsgroup labels provide a second, independent check.
 - **What does it mean for a document to be a mixture of themes?** The [K-Means Clustering](https://marcgrover-datascience.github.io/k-means-clustering/) project assigns every observation to exactly one cluster (91.90% agreement with the true wheat varieties at K = 3), and the [DBSCAN and Gaussian Mixture Models](https://marcgrover-datascience.github.io/dbscan-gaussian/) project added soft memberships and noise labels. LDA goes a step further by letting a single document draw on several themes at once.
 
-A decision-maker would use the results in three ways: to draw up a shortlist of themes to track and plan content around; to size how much of the conversation each theme represents, including how much is general chatter that no content plan can address; and to see which themes are firm enough to act on and which need human review first.
+A decision-maker would use the results in three ways: 
+
+* to draw up a shortlist of themes to track and plan content around  
+* to size how much of the conversation each theme represents, including how much is general chatter that no content plan can address  
+* to see which themes are firm enough to act on and which need human review first  
 
 Success criteria were set before any model was fitted, as the [Data Science Workflow](https://marcgrover-datascience.github.io/data-science-workflow/) page prescribes. Topic models have no accuracy to maximise, so the project is judged on two things: whether the discovered themes line up with the held-back newsgroups, and whether they reappear when the model is refitted from different random seeds. The three-tier reading of reproducibility used in the Results was developed after the first diagnostics, and is presented as a judgement.
 
@@ -85,7 +89,12 @@ Known issues shape the analysis. Posts are short (median 83 words, and 31.3% hav
 
 ### 2. Preprocessing and vocabulary
 
-Each post is lowercased, reduced to letters only (3 to 15 per word), stripped of stop words and lemmatised. The vocabulary is then filtered, and the result is converted to raw word counts. Documents are removed at three points: exact duplicates, long documents with very few stop words (tables, code listings and encoded files, which would carry disproportionate weight because every word counts towards the topic estimates), and documents left with fewer than 10 content words after cleaning. The vocabulary keeps words that appear in at least 20 documents and in no more than half of them.
+Each post is lowercased, reduced to letters only (3 to 15 per word), stripped of stop words and lemmatised. The vocabulary is then filtered, and the result is converted to raw word counts. Documents are removed at three points: 
+* exact duplicates  
+* long documents with very few stop words (tables, code listings and encoded files, which would carry disproportionate weight because every word counts towards the topic estimates)  
+* documents left with fewer than 10 content words after cleaning  
+
+The vocabulary keeps words that appear in at least 20 documents and in no more than half of them.
 
 ### 3. Choosing the number of topics
 
