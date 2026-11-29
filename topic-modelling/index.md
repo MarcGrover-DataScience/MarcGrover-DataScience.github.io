@@ -219,16 +219,38 @@ An interactive pyLDAvis explorer of the 25 topics is available here: [07_pyLDAvi
 - Programming fragments and computer hardware appear close on the map but are 0.92 apart (the median), although both are near the software and image-file topics. The map is a guide to the structure, and the numbers are the check.
 
 
-
-
-
 ## Conclusions:
 
-Conclusions from the project findings and results.
+For the community team, the model turns an unlabelled archive into a shortlist of 24 themes with an honest indication of how far each can be trusted.
 
-## Next steps:  
+- **A firm base to plan from.** 13 themes, accounting for 68.8% of the average document, were found by every random seed and line up strongly with the newsgroups. But 23.6 points of that figure is general discussion, so the subject themes that can be planned around account for about 45% of what members write. They include sport, computer hardware, software, image files, space, religion, encryption and the Middle East.
+- **A middle group to use with care.** Six Tier 2 themes (19.5%) are real subjects that the model draws with different boundaries from run to run, such as cars, items for sale and medicine. They are good candidates for human review before any decision rests on them.
+- **A group not to act on.** Five Tier 3 themes (11.7%) did not reproduce, and are better read as the model's residue than as findings.
+- **Roughly a third of the conversation is not a subject.** General discussion is the largest component in 31.4% of posts, and about 28% of the average document is generic conversation. A content plan built on topic shares needs to treat that share as chat, not as demand for a subject.
 
-Next steps based on current results and conclusions from above and suggested follow-up actions, analysis etc.
+The project also demonstrates what the technique can and cannot do. LDA discovered structure without being told what to look for: every newsgroup is recovered by at least one theme at 4.2x or more, and the generic theme that dominates a hard assignment (8 of 20 newsgroups) fades into the background under the mixed-membership view. That is the contrast with [K-Means](https://marcgrover-datascience.github.io/k-means-clustering/), which forces each observation into one cluster, and with the soft memberships of the Gaussian mixture in the [DBSCAN and Gaussian Mixture Models](https://marcgrover-datascience.github.io/dbscan-gaussian/) project, where an observation is still assumed to come from a single component. But the number of topics could not be selected by a score: the spread between seeds was as large as the differences between K = 10 and 30. Only 13 of 25 topics reproduced, so a single fit would have presented all 25 with equal confidence. Testing reproducibility, and reading what the other seeds found, is the part of the method that makes the result honest.
+
+The overlap finding also echoes the [Zero-Shot Classification](https://marcgrover-datascience.github.io/zero-shot-classification/) project, where 93% of the Science Fiction books were also tagged Fantasy. Here, the Mac and PC hardware newsgroups, the Windows and X newsgroups, and the cars and motorcycles newsgroups each collapse onto a single theme. In both projects a category scheme fixed in advance did not match how the content is actually distributed. The two approaches are complementary: discovered themes could define the categories that a zero-shot model then applies at scale.
+
+**Limitations and ethical considerations.** In line with the [Ethics in Applied Data Science](https://marcgrover-datascience.github.io/data-science-ethics/) page:
+
+- **The data is narrow.** It is a single corpus of 1993–94 Usenet posts, which represents no current community. The topics describe this archive and say nothing general about how people discuss these subjects.
+- **Short documents limit the results.** The median post has 36 content words after cleaning, which flattens the mixtures and probably contributes to the weaker topics.
+- **Several results are judgements.** The number of topics, the tiers, the labels and the grouping of the sport topics are all interpretation. The grouping was decided after seeing the newsgroup comparison.
+- **The checks are partial.** The newsgroup labels are coarse and overlapping, only three seeds were used, and no human evaluation of topic quality was carried out.
+- **Prevalence is not opinion.** A topic's share says what is written about, not who holds which view, and the technique should summarise a body of text, not characterise individual people.
+
+## Next steps:
+
+The script reproduces the analysis, but a real deployment would need much more. Realistic extensions include:
+
+- **More robust topics.** Fit many more seeds and combine the results into consensus topics, so that the reproducibility test becomes part of the model and not only a check on it. Comparing with Non-negative Matrix Factorisation on TF-IDF weights, a classical alternative, would show how much of the structure is specific to LDA.
+- **Better handling of short text.** Combine short posts by thread or author before modelling, and test whether common phrases (bigrams) improve the topics. Both are cheap to try and speak directly to the main limitation.
+- **Human evaluation.** Ask reviewers to label topics independently and to spot an intruder word in each, which measures whether the labels and coherence scores agree with human judgement.
+- **Monitoring themes over time.** A real archive has timestamps. Fitting the model to successive periods, and monitoring how theme shares change, would turn the shortlist into a tracking tool, using the drift-monitoring ideas from the [MLOps](https://marcgrover-datascience.github.io/mlops/) project. The corpus used here has no usable dates once its headers are removed, so this cannot be demonstrated on it.
+- **A modern comparison.** Embedding posts with a pretrained transformer and clustering the embeddings would give a contrast with the classical approach on the same data, at a higher computational cost, which on a CPU-only laptop would need a smaller sample.
+- **Governance in production.** A live system would need data-protection review, rules on retention, human review of themes before they drive any decision, and checks that quieter communities are not drowned out by the dominant themes. None of that can be reproduced in a portfolio script.
+
 
 ## Python code:
 You can view the full Python script used for the analysis here: 
