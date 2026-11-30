@@ -72,6 +72,7 @@ As models move into operational settings, technical accuracy alone is not enough
 ## Deep Learning & NLP
 * [Zero-shot Classification](/zero-shot-classification/)
 * [Image Classification](/image-classification/)
+* [Discovering Themes in Unlabelled Text (LDA Topic Modelling)](/topic-modelling/)
 <!-- * [Sentiment Analysis (Transformers)](/sentiment_analysis/) -->
 
 ## Model Interpretability & Explainability
