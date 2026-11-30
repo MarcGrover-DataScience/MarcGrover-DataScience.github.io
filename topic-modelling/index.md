@@ -2,7 +2,7 @@
 
 layout: default
 
-title: Message Topic Identification (LDA Topic Modelling)
+title: Discovering Themes in Unlabelled Text (LDA Topic Modelling)
 
 permalink: /topic-modelling/
 
