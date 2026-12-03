@@ -8,13 +8,13 @@ permalink: /topic-modelling/
 
 ---
 
-# This project is in development
-
 ## Goals and objectives:
 
 The business objective is to show how topic modelling can help a community team discover what its members actually discuss, without anyone defining the themes in advance, and, just as importantly, to show how far the themes a model finds can be trusted.
 
-A community platform holds a large archive of member posts. Nobody has tagged them, and the team does not know in advance which themes matter. It has to decide what content to commission, where to focus moderation effort and which themes to track over time, so it needs a short, readable list of the themes in the archive, an idea of how much of the conversation each accounts for, and an honest account of which of them it can rely on. This project uses the 20 Newsgroups corpus, 18,846 Usenet posts from 1993–94, as a stand-in for that archive. The newsgroup each post was written in is held back during modelling and used only afterwards, as an independent check on whether the discovered themes mean anything.
+A community platform holds a large archive of member posts. Nobody has tagged them, and the team does not know in advance which themes matter. Its decisions about what content to commission, where to focus moderation effort and which themes to track over time would benefit from an exploratory map of the archive: a short, readable list of the themes it contains, an approximate idea of how much of the conversation each accounts for, and an honest account of which of them are firm enough to rely on. This project uses the 20 Newsgroups corpus, 18,846 Usenet posts from 1993–94, as a stand-in for that archive. The newsgroup each post was written in is held back during modelling and used only afterwards, as an independent check on whether the discovered themes align with known structure in the corpus.
+
+**Key findings:** The final model found 25 topics, but when it was refitted from two further random seeds, only **13 of the 25 were reproduced** reliably. Those 13 account for 68.8% of the average document, although 23.6 points of that is general discussion rather than a subject. The model never saw the newsgroup labels, yet every newsgroup aligns with at least one discovered theme at 4.2 times its corpus-wide share or more. A single model run would have presented all 25 topics with equal apparent authority. Testing reproducibility is what shows which themes can be relied on.
 
 The [Zero-Shot Classification](https://marcgrover-datascience.github.io/zero-shot-classification/) project takes the opposite starting point. There the categories (five book genres) were fixed in advance, and the skill demonstrated was evaluating pretrained transformer models against them, which reached 38.89% and 36.11% accuracy on a 200-book sample. Here no categories are given, nothing is pretrained, and the model is trained from scratch on a CPU-only laptop. It is also the first classical NLP project in the portfolio: Latent Dirichlet Allocation (LDA) predates transformer models by well over a decade, and is still widely used when the goal is to discover structure, not to assign known labels. The analysis asks four questions:
 
@@ -23,10 +23,10 @@ The [Zero-Shot Classification](https://marcgrover-datascience.github.io/zero-sho
 - **Which of the discovered themes can be trusted?** A model started from a different random seed finds slightly different topics, and a theme that only one run finds is a weaker finding than one that every run finds. The newsgroup labels provide a second, independent check.
 - **What does it mean for a document to be a mixture of themes?** The [K-Means Clustering](https://marcgrover-datascience.github.io/k-means-clustering/) project assigns every observation to exactly one cluster (91.90% agreement with the true wheat varieties at K = 3), and the [DBSCAN and Gaussian Mixture Models](https://marcgrover-datascience.github.io/dbscan-gaussian/) project added soft memberships and noise labels. LDA goes a step further by letting a single document draw on several themes at once.
 
-A decision-maker would use the results in three ways: 
+A decision-maker would use the results as exploratory decision support, not as an automated measure:
 
-* to draw up a shortlist of themes to track and plan content around  
-* to size how much of the conversation each theme represents, including how much is general chatter that no content plan can address  
+* to draw up a shortlist of themes to track, plan content around and review further  
+* to gauge approximately how much of the conversation each theme represents, including how much is general chatter that no content plan can address  
 * to see which themes are firm enough to act on and which need human review first  
 
 Success criteria were set before any model was fitted, as the [Data Science Workflow](https://marcgrover-datascience.github.io/data-science-workflow/) page prescribes. Topic models have no accuracy to maximise, so the project is judged on two things: whether the discovered themes line up with the held-back newsgroups, and whether they reappear when the model is refitted from different random seeds. The three-tier reading of reproducibility used in the Results was developed after the first diagnostics, and is presented as a judgement.
@@ -98,15 +98,23 @@ The vocabulary keeps words that appear in at least 20 documents and in no more t
 
 ### 3. Choosing the number of topics
 
-K = 5, 10, 15, 20, 25 and 30 were each fitted with three random seeds and compared on three kinds of evidence: **c_v coherence**, **stability** (how similar the topics found by different seeds are, measured by matching topics between runs using the cosine similarity of their word distributions), and **reading the topics**. Perplexity is not used because it correlates poorly with how interpretable topics are to people.
+**Why seeds and passes matter.** LDA cannot calculate the best set of topics directly. It starts from a random initial guess and refines it repeatedly, and each refinement sweep through the documents is a *pass*. The random starting point is set by a *seed*: the same seed always produces the same model, but a different seed starts the search elsewhere and can settle on a different, roughly equally good solution. For example, one run might merge two related subjects that another keeps separate. More passes refine the solution a run is already heading towards, but rarely move it to a different one. Fitting several seeds therefore shows which topics are robust features of the data and which depend on where the search began.
+
+K = 5, 10, 15, 20, 25 and 30 were each fitted with three random seeds and compared on three kinds of evidence, each answering a different question:
+
+- **c_v coherence: do a topic's top words belong together?** Coherence measures whether a topic's most probable words tend to appear in the same passages of text across the corpus. A topic led by *nasa, orbit, launch, spacecraft* scores well, because posts that use one of these words often use the others. A topic led by *nasa, recipe, insurance, church* would score poorly, because those words rarely appear together. A high score suggests a topic that a person can interpret, but it does not show that the topic is useful, correctly labelled or stable.
+- **Stability: does the topic come back?** Each topic is a probability distribution over the vocabulary, so two topics can be compared using the cosine similarity of those distributions (1 means identical, 0 means no words in common). A topic led by *space, nasa, orbit, launch* found by one seed would score highly against a topic led by *nasa, orbit, shuttle, launch* from another seed, and low against one led by *government, law, gun, state*. Stability for a value of K is the average similarity between each topic and its closest match in the other seeds' models.
+- **Reading the topics: is the level of detail useful?** Two models can both be coherent and stable while dividing the archive at different levels of detail, so the word lists themselves are inspected.
+
+Perplexity is not used because it correlates poorly with how interpretable topics are to people.
 
 ### 4. The final model, reproducibility and labelling
 
-The final model uses the chosen K with more training passes. Two further models with different seeds then test it: for every topic, the most similar topic in each of the other models is found, and a topic is called *reproduced* if that similarity is at least 0.70 in both. Reading what the other seeds found in place of each weaker topic separates a real theme drawn differently from a topic that appears to be an artefact of one run, giving three tiers. Each topic is then given a short plain-English label, and two topics that proved to cover the same theme are reported together (see Key decisions).
+The final model uses the chosen K with more training passes. Two further models with different seeds then test it: for every topic, the most similar topic in each of the other models is found, and a topic is called *reproduced* if that similarity is at least 0.70 in both. There is no standard threshold at which two topics count as the same, so 0.70 is a practical choice for this project, checked by reading the matched word lists. Reading what the other seeds found in place of each weaker topic separates a real theme drawn differently from a topic that appears to be an artefact of one run, giving three tiers. Only the first tier is set by the numerical rule; the other two are judgements. Each topic is then given a short plain-English label, and two topics that proved to cover the same theme are reported together (see Key decisions).
 
 ### 5. Checking against the newsgroups
 
-Every post's mix of themes is averaged within each newsgroup, and each theme's share in a newsgroup is divided by its share in the whole corpus. This ratio, called *lift*, shows how much more common a theme is in a newsgroup than overall. An interactive pyLDAvis explorer and a table of distances between topics provide a further view of how the topics relate.
+Every post's mix of themes is averaged within each newsgroup, and each theme's share in a newsgroup is divided by its share in the whole corpus. This ratio, called *lift*, shows how much more common a theme is in a newsgroup than overall. The newsgroups are supporting evidence, not ground truth: a newsgroup records where a post was published, whereas a topic describes a recurring pattern of vocabulary. Strong lift supports the interpretation of a topic, but cannot show that its boundaries or label are the only correct ones. An interactive pyLDAvis explorer and a table of distances between topics provide a further view of how the topics relate.
 
 ### 6. Key methodological decisions
 
@@ -160,15 +168,15 @@ K = 25 was chosen by reading the topics. At K = 15 (seed 42) one topic combined 
 
 **The Final Model and Its Reproducibility**
 
-The final K = 25 model was fitted with 20 passes on three seeds (mean coherence 0.663, 0.678 and 0.647, against 0.658, 0.672 and 0.636 at 10 passes). For each topic in the first model, the most similar topic in each of the other two was found. **13 of the 25 topics were reproduced** (similarity of at least 0.70 in both), the quartiles of the reproducibility scores were 0.50, 0.73 and 0.83, and coherence and reproducibility were correlated at 0.68. Reading what the other seeds found in place of each of the 12 weaker topics gave three tiers. Reporting the two sport topics (see below) as one theme gives 24 themes:
+The final K = 25 model was fitted with 20 passes on three seeds (mean coherence 0.663, 0.678 and 0.647, against 0.658, 0.672 and 0.636 at 10 passes). More passes raised coherence for every seed, but by less than the differences between seeds, so where the search starts matters more than how long it runs. For each topic in the first model, the most similar topic in each of the other two was found. **13 of the 25 topics were reproduced** (similarity of at least 0.70 in both), the quartiles of the reproducibility scores were 0.50, 0.73 and 0.83, and coherence and reproducibility were correlated at 0.68. Reading what the other seeds found in place of each of the 12 weaker topics gave three tiers. **Only Tier 1 is determined by the numerical rule; the line between Tiers 2 and 3 is a judgement made by reading the word lists.** Reporting the two sport topics (see below) as one theme gives 24 themes:
 
 | Tier                                  | Topics | Themes | Share of the average document | Largest component in | What it means                                                                                                  |
 | ------------------------------------- | ------ | ------ | ----------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Tier 1: reproduced                    | 13     | 13     | 68.8%                         | 12,959 documents     | Found by every seed (for example space 0.90, image files 0.92, Armenian–Turkish history 0.91)                   |
-| Tier 2: real theme, boundaries vary   | 7      | 6      | 19.5%                         | 2,424 documents      | The other seeds find the same subject, but merged with another theme or blended with generic words              |
-| Tier 3: not reproduced                | 5      | 5      | 11.7%                         | 919 documents        | The other seeds' closest topics are unrelated or diffuse, so the topic looks like an artefact of one run       |
+| Tier 1: reproduced (rule)             | 13     | 13     | 68.8%                         | 12,959 documents     | Found by every seed (for example space 0.90, image files 0.92, Armenian–Turkish history 0.91)                   |
+| Tier 2: real theme, boundaries vary (judgement) | 7      | 6      | 19.5%                         | 2,424 documents      | The other seeds find the same subject, but merged with another theme or blended with generic words              |
+| Tier 3: not reproduced (judgement)    | 5      | 5      | 11.7%                         | 919 documents        | The other seeds' closest topics are unrelated or diffuse, so the topic looks like an artefact of one run       |
 
-Tier 1 is a rule. The line between Tiers 2 and 3 is a judgement made by reading the word lists. One seed, for example, merged four of the primary topics (markets, engineering, for-sale and cars) into a single mixed topic, so much of the weak reproducibility comes from one seed drawing a different split, not from four independent failures.
+Much of the weakness is concentrated rather than spread. One seed, for example, merged four of the primary topics (markets, engineering, for-sale and cars) into a single mixed topic, so much of the weak reproducibility comes from one seed drawing a different split, not from four independent failures.
 
 ![03_topic_word_bars](https://marcgrover-datascience.github.io/topic-modelling/03_topic_word_bars.png)
 
@@ -237,16 +245,16 @@ For the community team, the model turns an unlabelled archive into a shortlist o
 - **A group not to act on.** Five Tier 3 themes (11.7%) did not reproduce, and are better read as the model's residue than as findings.
 - **Roughly a third of the conversation is not a subject.** General discussion is the largest component in 31.4% of posts, and about 28% of the average document is generic conversation. A content plan built on topic shares needs to treat that share as chat, not as demand for a subject.
 
-The project also demonstrates what the technique can and cannot do. LDA discovered structure without being told what to look for: every newsgroup is recovered by at least one theme at 4.2x or more, and the generic theme that dominates a hard assignment (8 of 20 newsgroups) fades into the background under the mixed-membership view. That is the contrast with [K-Means](https://marcgrover-datascience.github.io/k-means-clustering/), which forces each observation into one cluster, and with the soft memberships of the Gaussian mixture in the [DBSCAN and Gaussian Mixture Models](https://marcgrover-datascience.github.io/dbscan-gaussian/) project, where an observation is still assumed to come from a single component. But the number of topics could not be selected by a score: the spread between seeds was as large as the differences between K = 10 and 30. Only 13 of 25 topics reproduced, so a single fit would have presented all 25 with equal confidence. Testing reproducibility, and reading what the other seeds found, is the part of the method that makes the result honest.
+The project also demonstrates what the technique can and cannot do. LDA discovered structure without being told what to look for, and its mixed-membership view kept general chatter from swamping the subject themes, as it does under a hard one-theme-per-post assignment. But no score could choose the number of topics, and a single fit would have overstated how many themes are firm. Testing reproducibility, and reading what the other seeds found, is the part of the method that makes the result honest.
 
-The overlap finding also echoes the [Zero-Shot Classification](https://marcgrover-datascience.github.io/zero-shot-classification/) project, where 93% of the Science Fiction books were also tagged Fantasy. Here, the Mac and PC hardware newsgroups, the Windows and X newsgroups, and the cars and motorcycles newsgroups each collapse onto a single theme. In both projects a category scheme fixed in advance did not match how the content is actually distributed. The two approaches are complementary: discovered themes could define the categories that a zero-shot model then applies at scale.
+The overlap between related newsgroups echoes the [Zero-Shot Classification](https://marcgrover-datascience.github.io/zero-shot-classification/) project, where 93% of the Science Fiction books were also tagged Fantasy: in both projects, a category scheme fixed in advance did not match how the content is actually distributed. Discovered themes, once reviewed by people, could define the categories that a zero-shot model then applies at scale.
 
 **Limitations and ethical considerations.** In line with the [Ethics in Applied Data Science](https://marcgrover-datascience.github.io/data-science-ethics/) page:
 
 - **The data is narrow.** It is a single corpus of 1993–94 Usenet posts, which represents no current community. The topics describe this archive and say nothing general about how people discuss these subjects.
 - **Short documents limit the results.** The median post has 36 content words after cleaning, which flattens the mixtures and probably contributes to the weaker topics.
 - **Several results are judgements.** The number of topics, the tiers, the labels and the grouping of the sport topics are all interpretation. The grouping was decided after seeing the newsgroup comparison.
-- **The checks are partial.** The newsgroup labels are coarse and overlapping, only three seeds were used, and no human evaluation of topic quality was carried out.
+- **The checks are partial.** The newsgroup labels are coarse and overlapping, so alignment with them supports the topics without proving them, only three seeds were used, and no human evaluation of topic quality was carried out.
 - **Prevalence is not opinion.** A topic's share says what is written about, not who holds which view, and the technique should summarise a body of text, not characterise individual people.
 
 ## Next steps:
