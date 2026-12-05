@@ -59,7 +59,7 @@ Bayesian A/B testing is applicable wherever decisions are made under uncertainty
 
 ### Methodology:
 
-The workflow was developed in Python using Pandas and NumPy for data handling, SciPy for probability distributions, statsmodels for the frequentist comparison tests, PyMC (version 6, with the nutpie sampler) for MCMC models, and Matplotlib for visualisations. The dataset is the publicly available Cookie Cats A/B test dataset from [Kaggle]/(https://www.kaggle.com/datasets/marwandiab/cookie-catsdataset?). It identifies each player's experimental version only as gate_30 or gate_40, and does not record whether a player reached the gate or how they unlocked it. All random processes use a fixed seed, so the results on this page are exactly reproducible.
+The workflow was developed in Python using Pandas and NumPy for data handling, SciPy for probability distributions, statsmodels for the frequentist comparison tests, PyMC (version 6, with the nutpie sampler) for MCMC models, and Matplotlib for visualisations. The dataset is the publicly available Cookie Cats A/B test dataset from [Kaggle](https://www.kaggle.com/datasets/marwandiab/cookie-catsdataset?). It identifies each player's experimental version only as gate_30 or gate_40, and does not record whether a player reached the gate or how they unlocked it. All random processes use a fixed seed, so the results on this page are exactly reproducible.
 
 The Kaggle dataset page does not specify a licence. The dataset is therefore used here for educational and analytical purposes, with the source clearly attributed.
 
