@@ -2,9 +2,9 @@
 
 layout: default
 
-title: Project (Technique)
+title: Project (Fairness Audit)
 
-permalink: /test_project/
+permalink: /fairness-audit/
 
 ---
 
@@ -37,4 +37,4 @@ Next steps based on current results and conclusions from above and suggested fol
 
 ## Python code:
 You can view the full Python script used for the analysis here: 
-[View the Python Script](/t.py)
+[View the Python Script](/fairness_audit_v3.py)

@@ -80,6 +80,7 @@ As models move into operational settings, technical accuracy alone is not enough
 * [SHAP - SHapley Additive exPlanations](/shap/)
 * [LIME (Local Interpretable Model-Agnostic Explanations)](/lime/)
 * [Counterfactual Explanations](/counterfactual-explanations/)
+* [Fairness Audit](/fairness-audit/)
 <!-- * Partial Dependence Plots -->
 
 ## Data Quality & Validation
