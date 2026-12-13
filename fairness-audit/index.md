@@ -123,8 +123,6 @@ The underlying positive rates differ sharply between groups (11.7% for women aga
 
 **By sex, the model finds genuine high earners far less often among women, and wrongly flags men far more often.** The selection rate is 0.096 (95% interval 0.087 to 0.107) for women and 0.349 (0.337 to 0.360) for men. Among people who genuinely earn more than $50,000, the true positive rate is 0.590 (0.540 to 0.638) for women against 0.765 (0.745 to 0.783) for men; among those who do not, the false positive rate is 0.031 (0.025 to 0.038) for women against 0.169 (0.159 to 0.181) for men. The equalised odds difference is 0.175 (bootstrap 95% interval 0.135 to 0.229), the demographic parity difference is 0.252 (0.237 to 0.268), and the demographic parity ratio is 0.276, far below the four-fifths benchmark of 0.8. Accuracy is *higher* for women (0.925) than for men (0.811), a reminder of why overall accuracy hides this: women are rarely selected and rarely positive, so a model that under-selects them still scores well on the accuracy metric. The charts below show these gaps with their intervals.
 
-`plot_01_selection_rate_by_group.png` and `plot_02_tpr_fpr_by_group.png`
-
 ![Selection rate by group](https://marcgrover-datascience.github.io/fairness-audit/plot_01_selection_rate_by_group.png)
 
 _Figure 1. Selection rate by group for the test set with 95% Wilson intervals, and the overall selection rate._
