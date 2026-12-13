@@ -121,11 +121,17 @@ The underlying positive rates differ sharply between groups (11.7% for women aga
 
 ### Baseline disparities at the 0.626 threshold
 
-**By sex, the model finds genuine high earners far less often among women, and wrongly flags men far more often.** The selection rate is 0.096 (95% interval 0.087 to 0.107) for women and 0.349 (0.337 to 0.360) for men. Among people who genuinely earn more than $50,000, the true positive rate is 0.590 (0.540 to 0.638) for women against 0.765 (0.745 to 0.783) for men; among those who do not, the false positive rate is 0.031 (0.025 to 0.038) for women against 0.169 (0.159 to 0.181) for men. The equalised odds difference is 0.175 (bootstrap 95% interval 0.135 to 0.229), the demographic parity difference is 0.252 (0.237 to 0.268), and the demographic parity ratio is 0.276, far below the four-fifths benchmark of 0.8. Accuracy is *higher* for women (0.925) than for men (0.811), a reminder of why overall accuracy hides this: women are rarely selected and rarely positive, so a model that under-selects them still scores well on the accuracy metric. Charts `plot_01_selection_rate_by_group.png` and `plot_02_tpr_fpr_by_group.png` show these gaps with their intervals.
+**By sex, the model finds genuine high earners far less often among women, and wrongly flags men far more often.** The selection rate is 0.096 (95% interval 0.087 to 0.107) for women and 0.349 (0.337 to 0.360) for men. Among people who genuinely earn more than $50,000, the true positive rate is 0.590 (0.540 to 0.638) for women against 0.765 (0.745 to 0.783) for men; among those who do not, the false positive rate is 0.031 (0.025 to 0.038) for women against 0.169 (0.159 to 0.181) for men. The equalised odds difference is 0.175 (bootstrap 95% interval 0.135 to 0.229), the demographic parity difference is 0.252 (0.237 to 0.268), and the demographic parity ratio is 0.276, far below the four-fifths benchmark of 0.8. Accuracy is *higher* for women (0.925) than for men (0.811), a reminder of why overall accuracy hides this: women are rarely selected and rarely positive, so a model that under-selects them still scores well on the accuracy metric. The charts below show these gaps with their intervals.
+
+`plot_01_selection_rate_by_group.png` and `plot_02_tpr_fpr_by_group.png`
 
 ![Selection rate by group](https://marcgrover-datascience.github.io/fairness-audit/plot_01_selection_rate_by_group.png)
 
+_Figure 1. Selection rate by group for the test set with 95% Wilson intervals, and the overall selection rate._
+
 ![True positive and false positive rates by group](https://marcgrover-datascience.github.io/fairness-audit/plot_02_tpr_fpr_by_group.png)
+
+_Figure 2. Error rates by group  for the test set with 95% Wilson intervals - shoing True Positive Rates and False Positive Rates._
 
 **By race, the three groups that can be measured reliably differ in both directions.** Selection rates are 0.282 (0.273 to 0.292) for White, 0.095 (0.077 to 0.116) for Black and 0.349 (0.297 to 0.404) for Asian-Pac-Islander; true positive rates are 0.748, 0.522 (0.431 to 0.611) and 0.772 (0.668 to 0.851); false positive rates are 0.124, 0.033 and 0.200 (0.153 to 0.257). Across these three groups the equalised odds difference is 0.250 (0.166 to 0.378), the demographic parity difference is 0.254 (0.196 to 0.315), and the ratio is 0.272, again failing the four-fifths benchmark. The two groups below minimum support are plotted faded in `plot_01_selection_rate_by_group.png` and `plot_02_tpr_fpr_by_group.png`, and their intervals show why: Amer-Indian-Eskimo has a TPR of 0.625 with an interval of 0.386 to 0.815, and Other has 0.556 (0.267 to 0.811). Taking all five groups together gives an equalised odds difference of 0.250, identical to the three-group figure by coincidence of which groups sit at the extremes, but its interval widens to 0.201 to 0.586, against 0.166 to 0.378. The point estimate is therefore not inflated here, but the uncertainty is far larger, which is the reason the three-group figure is the headline.
 
@@ -149,6 +155,8 @@ Four mitigated variants were fitted on the validation set and judged on the test
 
 ![Fairness metrics before and after mitigation](https://marcgrover-datascience.github.io/fairness-audit/plot_03_before_after_fairness_metrics.png)
 
+_Figure 3. Example_
+
 **Sex: the two criteria conflict, and the conflict is asymmetric.**
 
 | Variant | Accuracy | Balanced accuracy | F1 | Selection rate | Equalised odds difference | Demographic parity difference | Parity ratio |
@@ -171,9 +179,13 @@ The mitigation lifts women's true positive rate by 24 percentage points, but the
 
 ![Balanced accuracy versus equalised odds difference](https://marcgrover-datascience.github.io/fairness-audit/plot_04_accuracy_disparity_tradeoff.png)
 
+_Figure 4. Example_
+
 **Equalisation can only reach points both groups can reach.** `plot_05_group_operating_points.png` shows each group's ROC curve, its baseline operating point and its post-mitigation point. The model discriminates better for women than for men across the low and middle false-positive range, yet after equalised odds the female point lands close to the Male curve and well below the Female curve. Equalised odds asks every group to sit at the same point, so that point must lie within what each group's curve can reach, and the weaker curve therefore sets the limit. The mitigation levels towards the group the model serves less well, rather than lifting each group to the best the model could do for it.
 
 ![Group ROC curves and operating points](https://marcgrover-datascience.github.io/fairness-audit/plot_05_group_operating_points.png)
+
+_Figure 5. Example_
 
 **The direction of equalisation depends on the objective, not just the constraint.** Repeating the sex equalised odds mitigation with plain accuracy as the objective, instead of balanced accuracy, meets the same constraint at a very different place.
 
@@ -201,12 +213,45 @@ Three things limit how far this result can be trusted. First, the randomised pre
 
 ## Conclusions:
 
-Conclusions from the project findings and results.
+**At its recommended operating point, the model would not pass this review unchanged.** The MLP that achieves a test ROC-AUC of 0.9141 and an F1 of 0.7000 at its tuned 0.626 threshold selects women at 9.6% against 34.9% for men, and finds genuine high earners among women 59.0% of the time against 76.5% for men. Among the three race groups that can be measured reliably, its true positive rate for Black individuals (0.522) sits 22.6 points below that for White individuals (0.748). Both attributes give a demographic parity ratio of around 0.27, far below the four-fifths benchmark of 0.8, and the equalised odds differences (0.175 for sex, 0.250 for race) have bootstrap intervals that exclude anything close to zero. A decision-maker using this model for an eligibility decision would be applying systematically different standards to different groups, and the headline accuracy would not reveal it: accuracy is *higher* for women (0.925) than for men (0.811).
+
+**Correction is possible, but it is a choice about costs, not a technical fix.** Post-processing with `ThresholdOptimizer` reduced the sex equalised odds gap from 0.175 to 0.029 and the race gap from 0.250 to 0.101, with no retraining. The price was real: overall accuracy fell by 8.8 points for the sex mitigation (0.8490 to 0.7614) and 4.7 points for race (to 0.8017), and the sex mitigation raised women's false positive rate from 0.031 to 0.263. Which groups bear the cost is a decision, not a by-product: the same constraint met with an accuracy objective instead leaves overall accuracy almost unchanged (0.8450) but levels men's true positive rate *down* from 0.765 to 0.547. A decision-maker would need to decide which criterion fits the decision in question, whether the model should be adjusted or replaced, and who should absorb the errors it still makes.
+
+**The fairness criteria conflict, as theory predicts.** Equalising odds on sex roughly halved the demographic parity gap as a by-product (0.252 to 0.119), but did not bring the ratio above 0.8 (0.734). Targeting demographic parity brought the ratio to 0.986 yet left the equalised odds gap statistically unchanged (0.159). The underlying positive rates differ sharply (11.7% for women against 30.1% for men), so no single adjustment can satisfy both. This is the practical meaning of treating fairness as a judgement and not a single number: the audit supplies the evidence, but the choice between criteria belongs to the people accountable for the decision.
+
+**Small groups are where this kind of analysis is weakest, and the audit says so.** Amer-Indian-Eskimo (16 test positives) and Other (9) fall below the pre-specified minimum, so the audit cannot say whether the model is fair to them, before or after mitigation. Collapsing them, with everyone else, into a single Non-White category would have produced an answer, but a misleading one: the pooled selection gap of −12.8 points describes neither the Black gap (−18.7) nor the Asian-Pac-Islander gap (+6.6). Even a group that met the minimum, Asian-Pac-Islander, produced a mitigation point visibly apart from the other two, so the minimum-support rule is necessary but not sufficient. The honest conclusion is that on data of this size, the groups that most need protecting from a biased model are the ones the tooling is least able to measure.
+
+**What the audit demonstrates about the technique.**
+
+- **Disaggregation is where the findings come from.** Overall accuracy of 0.8490 gave no hint of any of this.
+- **Uncertainty belongs on every group metric.** The paired bootstrap separated changes that are clear (sex equalised odds, down 0.145) from those that are unproven (the equalised odds change under demographic parity on sex) and those that are borderline, and the Wilson intervals show where groups are too small to read.
+- **Post-processing is cheap and transparent but not free**, and its result depends on the objective, the constraint, the random seed and the fitting data. All four matter.
+- **The value lies in the method, not the figures.** Adult is a 1994 census extract, widely criticised as a fairness benchmark, and its income label reflects the pay patterns of its time. Equal treatment *relative to that label* is not the same as fairness, so none of these figures describe any real decision system.
+
+**Caveats that qualify every result above.**
+
+- **Group-specific thresholds use a protected attribute at decision time.** In a UK context this could raise direct-discrimination concerns under the Equality Act 2010, depending on the setting, and the model itself takes sex and race as inputs. The mitigation here is a technical demonstration, not a deployable fix, and this is not legal advice.
+- **Equalised odds is randomised.** Two people with identical features can receive different decisions, which is a fairness concern in its own right, and across 20 seeds the race result ranged from 0.053 to 0.126.
+- **Interval and design limits.** The intervals capture test-set sampling noise only, not the uncertainty in fitting thresholds on 5,858 validation rows; many comparisons are made without correction; and the baseline threshold was tuned on the test set, slightly flattering it against the mitigated variants.
+
+This project completes the question left open by the rest of the Adult series: the [MLP](https://marcgrover-datascience.github.io/feedforward-neural-network/) showed the model is accurate, [LIME](https://marcgrover-datascience.github.io/lime/) and [Counterfactual Explanations](https://marcgrover-datascience.github.io/counterfactual-explanations/) showed how it reaches and could change a decision, and this audit asks whether it does so evenly. It also supplies the evidence behind the Fairness pillar of the [Ethics in Applied Data Science](https://marcgrover-datascience.github.io/data-science-ethics/) page.
 
 ## Next steps:  
 
-Next steps based on current results and conclusions from above and suggested follow-up actions, analysis etc.
+This is a portfolio script operating on a public dataset with a pre-built model. It cannot replicate the legal review, stakeholder consultation, domain expertise or production constraints that a real fairness review would involve, and it makes no claim to. The extensions below are scoped accordingly.
+
+- **Test whether removing the sensitive attributes helps.** Retraining the MLP without `sex` and `race` would test whether proxies reproduce the disparity. The obvious candidates are `relationship` (which encodes husband and wife), `marital_status`, `occupation` and the `capital_gain` and `capital_loss` features that dominated the LIME explanations. A proxy analysis measuring each feature's association with the sensitive attributes was scoped but deliberately left out to keep this project light, and is the natural first extension.
+- **Use data large enough to support the groups that matter.** Adult is old, small for several groups and coarse in its categories. A more recent, larger dataset such as the American Community Survey-based benchmarks proposed as replacements for Adult (Ding et al., 2021) would allow reliable measurement for more groups, and finer categories than "Other".
+- **Add intersectional analysis.** Sex and race were audited separately, and correcting one widened the other's demographic parity gap. Examining combinations such as Black women or Asian-Pacific men is more informative but needs far more positives per cell than this sample offers.
+- **Compare mitigation approaches.** Pre-processing and in-processing methods, such as Fairlearn's `ExponentiatedGradient`, do not need the protected attribute at decision time, and so avoid the Equality Act concern about group-specific thresholds. Comparing them with post-processing on the same split is a clean next experiment.
+- **Examine calibration.** The MLP was trained on rebalanced data, so its probabilities are not calibrated to the real positive rate. Whether a score of 0.7 means the same thing for each group (the third common fairness criterion) is not examined here.
+- **Quantify the uncertainty in the fit itself.** Re-running the threshold fitting inside every bootstrap resample, or cross-fitting thresholds across several splits, would capture uncertainty this project's intervals exclude, and a multiple-comparison correction would make the "clear" verdicts more conservative.
+- **Monitor fairness in production.** A real deployment would track group-level selection and error rates over time, alongside the drift monitoring suited to the MLOps & Deployment category, since a model that passes an audit at launch can fail it later as the population shifts.
+- **Take the decision to the people accountable for it.** The most important next step is outside any script: deciding with legal, compliance and domain colleagues which criterion applies, which disparities are tolerable, and who reviews the model when it is wrong.
 
 ## Python code:
 You can view the full Python script used for the analysis here: 
 [View the Python Script](/fairness_audit_v3.py)
+
+To run it, place the following files from the earlier Adult projects in the same folder: `adult_income_cleaned.csv` (from the EDA project), and `mlp_model.joblib`, `preprocessor.joblib`, `X_test_raw.csv` and `y_test.csv` (from the MLP project). The script was developed against scikit-learn 1.8.0, Fairlearn 0.15.0 and statsmodels 0.14.5; the model and preprocessor were pickled under scikit-learn 1.8.0, so unpickling them needs a compatible version. It stops with a clear message if the re-derived splits, the published ROC-AUC and PR-AUC, or the recomputed 0.626 threshold do not match the MLP page. It is organised into nine commented sections — loading the artefacts, reproduction and verification, group support, the baseline audit, the Non-White diagnostic, mitigation, the before-and-after comparison with a paired bootstrap, visualisations, and export — and writes five charts and a summary CSV (`fairness_audit_summary.csv`) to the same folder.
+
