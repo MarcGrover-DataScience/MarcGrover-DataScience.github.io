@@ -131,7 +131,7 @@ _Figure 1. Selection rate by group for the test set with 95% Wilson intervals, a
 
 _Figure 2. Error rates by group  for the test set with 95% Wilson intervals - shoing True Positive Rates and False Positive Rates._
 
-**By race, the three groups that can be measured reliably differ in both directions.** Selection rates are 0.282 (0.273 to 0.292) for White, 0.095 (0.077 to 0.116) for Black and 0.349 (0.297 to 0.404) for Asian-Pac-Islander; true positive rates are 0.748, 0.522 (0.431 to 0.611) and 0.772 (0.668 to 0.851); false positive rates are 0.124, 0.033 and 0.200 (0.153 to 0.257). Across these three groups the equalised odds difference is 0.250 (0.166 to 0.378), the demographic parity difference is 0.254 (0.196 to 0.315), and the ratio is 0.272, again failing the four-fifths benchmark. The two groups below minimum support are plotted faded in `plot_01_selection_rate_by_group.png` and `plot_02_tpr_fpr_by_group.png`, and their intervals show why: Amer-Indian-Eskimo has a TPR of 0.625 with an interval of 0.386 to 0.815, and Other has 0.556 (0.267 to 0.811). Taking all five groups together gives an equalised odds difference of 0.250, identical to the three-group figure by coincidence of which groups sit at the extremes, but its interval widens to 0.201 to 0.586, against 0.166 to 0.378. The point estimate is therefore not inflated here, but the uncertainty is far larger, which is the reason the three-group figure is the headline.
+**By race, the three groups that can be measured reliably differ in both directions.** Selection rates are 0.282 (0.273 to 0.292) for White, 0.095 (0.077 to 0.116) for Black and 0.349 (0.297 to 0.404) for Asian-Pac-Islander; true positive rates are 0.748, 0.522 (0.431 to 0.611) and 0.772 (0.668 to 0.851); false positive rates are 0.124, 0.033 and 0.200 (0.153 to 0.257). Across these three groups the equalised odds difference is 0.250 (0.166 to 0.378), the demographic parity difference is 0.254 (0.196 to 0.315), and the ratio is 0.272, again failing the four-fifths benchmark. The two groups below minimum support are plotted faded in Figure 1 and Figure 2, and their intervals show why: Amer-Indian-Eskimo has a TPR of 0.625 with an interval of 0.386 to 0.815, and Other has 0.556 (0.267 to 0.811). Taking all five groups together gives an equalised odds difference of 0.250, identical to the three-group figure by coincidence of which groups sit at the extremes, but its interval widens to 0.201 to 0.586, against 0.166 to 0.378. The point estimate is therefore not inflated here, but the uncertainty is far larger, which is the reason the three-group figure is the headline.
 
 **Collapsing to "Non-White" would have misdescribed every group it covers.** The diagnostic compares each group's gap to White with the pooled gap.
 
@@ -143,17 +143,17 @@ _Figure 2. Error rates by group  for the test set with 95% Wilson intervals - sh
 | Other | −0.196 | −0.192 | −0.097 |
 | Non-White (pooled, n = 1,394) | −0.128 | −0.127 | −0.057 |
 
-The supported groups' selection-rate gaps point in opposite directions: Black individuals are selected 18.7 percentage points less often than White individuals, while Asian-Pac-Islander individuals are selected 6.6 points *more* often. The pooled gap of −12.8 points describes neither, understating the Black gap by about six points on selection and ten on true positive rate, and erasing the Asian-Pac-Islander result entirely. The pooled category appears as a hatched bar in `plot_01_selection_rate_by_group.png` and `plot_02_tpr_fpr_by_group.png` for contrast.
+The supported groups' selection-rate gaps point in opposite directions: Black individuals are selected 18.7 percentage points less often than White individuals, while Asian-Pac-Islander individuals are selected 6.6 points *more* often. The pooled gap of −12.8 points describes neither, understating the Black gap by about six points on selection and ten on true positive rate, and erasing the Asian-Pac-Islander result entirely. The pooled category appears as a hatched bar in Figure 1 and Figure 2 for contrast.
 
 **The tuned threshold did not create these gaps; if anything it narrows them slightly.** At the default 0.5 threshold, the sex equalised odds difference is 0.216 and the demographic parity difference 0.322, against 0.175 and 0.252 at 0.626. The demographic parity change is clear (the 0.5 gap is 0.070 larger, interval 0.061 to 0.079), while the equalised odds change is only borderline (+0.041, interval 0.000 to 0.081). For race the changes are unproven, with intervals that include zero. Moving from 0.5 to 0.626 was a choice made for F1, not for fairness, but it is a reminder that threshold selection is itself a fairness-relevant decision.
 
 ### Mitigation
 
-Four mitigated variants were fitted on the validation set and judged on the test set: equalised odds and demographic parity, each for sex and for the three supported race groups. `plot_03_before_after_fairness_metrics.png` shows the before-and-after headline metrics with bootstrap intervals.
+Four mitigated variants were fitted on the validation set and judged on the test set: equalised odds and demographic parity, each for sex and for the three supported race groups. Figure 3 shows the before-and-after headline metrics with bootstrap intervals.
 
 ![Fairness metrics before and after mitigation](https://marcgrover-datascience.github.io/fairness-audit/plot_03_before_after_fairness_metrics.png)
 
-_Figure 3. Example_
+_Figure 3. Fairness metrics before and after mitigation._
 
 **Sex: the two criteria conflict, and the conflict is asymmetric.**
 
@@ -173,17 +173,17 @@ Optimising for equalised odds cuts that gap from 0.175 to 0.029, a clear change 
 | Female | 0.590 | 0.830 | 0.031 | 0.263 | 0.096 | 0.329 | 0.925 | 0.748 |
 | Male | 0.765 | 0.860 | 0.169 | 0.271 | 0.349 | 0.449 | 0.811 | 0.768 |
 
-The mitigation lifts women's true positive rate by 24 percentage points, but their false positive rate rises more than eightfold, from 0.031 to 0.263. Men's rates rise too, so the model now selects 40.9% of the test set, against a genuine positive rate of 23.9%. Overall accuracy falls from 0.8490 to 0.7614 (8.8 percentage points) and F1 from 0.7000 to 0.6318. Balanced accuracy falls by 0.0168 against the 0.626 baseline and 0.0297 against the 0.5 baseline; the second comparison is the fairer yardstick for the cost of the fairness constraint itself, since the 0.5 threshold sits closer to the balanced-accuracy optimum that `ThresholdOptimizer` was targeting. `plot_04_accuracy_disparity_tradeoff.png` places every variant on a balanced-accuracy-versus-disparity plot.
+The mitigation lifts women's true positive rate by 24 percentage points, but their false positive rate rises more than eightfold, from 0.031 to 0.263. Men's rates rise too, so the model now selects 40.9% of the test set, against a genuine positive rate of 23.9%. Overall accuracy falls from 0.8490 to 0.7614 (8.8 percentage points) and F1 from 0.7000 to 0.6318. Balanced accuracy falls by 0.0168 against the 0.626 baseline and 0.0297 against the 0.5 baseline; the second comparison is the fairer yardstick for the cost of the fairness constraint itself, since the 0.5 threshold sits closer to the balanced-accuracy optimum that `ThresholdOptimizer` was targeting. Figure 4 places every variant on a balanced-accuracy-versus-disparity plot.
 
 ![Balanced accuracy versus equalised odds difference](https://marcgrover-datascience.github.io/fairness-audit/plot_04_accuracy_disparity_tradeoff.png)
 
-_Figure 4. Example_
+_Figure 4. Balanced Accuracy versus  Equalised Odds Difference._
 
-**Equalisation can only reach points both groups can reach.** `plot_05_group_operating_points.png` shows each group's ROC curve, its baseline operating point and its post-mitigation point. The model discriminates better for women than for men across the low and middle false-positive range, yet after equalised odds the female point lands close to the Male curve and well below the Female curve. Equalised odds asks every group to sit at the same point, so that point must lie within what each group's curve can reach, and the weaker curve therefore sets the limit. The mitigation levels towards the group the model serves less well, rather than lifting each group to the best the model could do for it.
+**Equalisation can only reach points both groups can reach.** Figure 5 shows each group's ROC curve, its baseline operating point and its post-mitigation point. The model discriminates better for women than for men across the low and middle false-positive range, yet after equalised odds the female point lands close to the Male curve and well below the Female curve. Equalised odds asks every group to sit at the same point, so that point must lie within what each group's curve can reach, and the weaker curve therefore sets the limit. The mitigation levels towards the group the model serves less well, rather than lifting each group to the best the model could do for it.
 
 ![Group ROC curves and operating points](https://marcgrover-datascience.github.io/fairness-audit/plot_05_group_operating_points.png)
 
-_Figure 5. Example_
+_Figure 5. Group ROC curves and operating points._
 
 **The direction of equalisation depends on the objective, not just the constraint.** Repeating the sex equalised odds mitigation with plain accuracy as the objective, instead of balanced accuracy, meets the same constraint at a very different place.
 
