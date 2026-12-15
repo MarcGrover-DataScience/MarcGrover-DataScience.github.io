@@ -8,8 +8,6 @@ permalink: /fairness-audit/
 
 ---
 
-# This project is in development
-
 ## Goals and objectives:
 
 The [MLP project](https://marcgrover-datascience.github.io/feedforward-neural-network/) produced a feedforward neural network that predicts whether an individual earns more than $50,000 a year, with a test ROC-AUC of 0.9141. The [LIME project](https://marcgrover-datascience.github.io/lime/) showed what drives its individual predictions, and the [Counterfactual Explanations project](https://marcgrover-datascience.github.io/counterfactual-explanations/) showed how far its reliance on `capital_gain` and `capital_loss` goes. None of the three asked the question a reviewer would raise before such a model informed a decision about real people: **does it treat groups of people differently, and what would it cost to correct that?**
