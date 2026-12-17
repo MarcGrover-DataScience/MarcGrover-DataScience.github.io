@@ -117,14 +117,14 @@ Across every one of these examples, the appeal of the MLP is the same: it remove
 - **Manual early stopping against an untouched validation set was not a formality — it changed the outcome.** Validation ROC-AUC peaked five epochs before the training loop's eventual stopping point, and continued to decline for a further fifteen epochs while training loss kept falling. Relying on training loss alone, or on `MLPClassifier`'s built-in early stopping (which would have drawn its validation split from the already-oversampled training data), would have risked selecting a worse-generalising model.
 - **A neural network is not automatically the right choice, and this project is honest about that.** The MLP beat the Logistic Regression baseline on every metric, but only modestly. For this dataset, a linear model captures most of the available signal in a fraction of the training time and with substantially greater interpretability — a genuinely useful finding in its own right, and a more credible conclusion than assuming added model complexity is inherently worth its cost.
 
-## Next steps:  
-
+## Next steps: 
+ 
 This project was designed from the outset as the second step in a three-part EDA → MLP → LIME arc, and the trained model, fitted preprocessor, and held-out test split have been persisted specifically to support that continuation:
-
-- **Model interpretability with LIME.** The next project in this portfolio will use LIME (Local Interpretable Model-agnostic Explanations) to generate individual-level explanations for this network's predictions, using the exported `mlp_model.joblib`, `preprocessor.joblib`, `X_test_raw.csv`, and `y_test.csv` artifacts directly, without repeating any of the cleaning, splitting, or training steps carried out here.
+ 
+- **Model interpretability with LIME.** The [LIME](/lime/) (Local Interpretable Model-agnostic Explanations) project in this portfolio generates individual-level explanations for this network's predictions, using the exported `mlp_model.joblib`, `preprocessor.joblib`, `X_test_raw.csv`, and `y_test.csv` artifacts directly, without repeating any of the cleaning, splitting, or training steps carried out here.
 - **Counterfactual explanations.** A natural companion to LIME, examining the minimal changes to an individual's features that would flip the model's prediction — directly relevant to the credit scoring and loan default use cases discussed in the Application section above.
 - **MLOps.** This project's manual early-stopping loop and artifact export process are a natural starting point for a future MLOps-focused project examining how a model like this would be versioned, monitored, and retrained in a production setting.
-- **Fairness across demographic subgroups.** The EDA's automated profiling flagged high imbalance in `race` and `native_country`; with a trained model now available, a future project could examine whether this network's error rates are consistent across those subgroups, rather than only across the dataset as a whole.
+- **Fairness across demographic subgroups.** The EDA's automated profiling flagged high imbalance in `race` and `native_country`; with a trained model available, the [Fairness Audit](/fairness-audit/) has since examined whether this network's error and selection rates are consistent across subgroups, rather than only across the dataset as a whole. Using the exported artifacts directly, it audits the model by sex and by all five published race categories (`native_country` was not examined) and finds that headline accuracy conceals large differences between groups — for example, a true positive rate of 0.590 for women against 0.765 for men at the tuned 0.626 threshold. It then tests a post-processing mitigation and quantifies what correcting the disparity costs.
 
 ## Python code:
 You can view the full Python script used for the analysis here: 

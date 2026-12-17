@@ -100,13 +100,14 @@ This project demonstrates that a structured EDA process delivers value distinct 
 Beyond the dataset itself, the underlying workflow — validate before trusting, diagnose before treating, and corroborate manual judgement with automated tooling — applies directly to any project beginning with an unfamiliar or third-party dataset.
 
 ## Next Steps
-
+ 
 This EDA establishes a validated, well-understood foundation for two natural follow-on projects already mapped out on the portfolio roadmap:
-
+ 
 - **Predictive classification.** The clear income-band imbalance (76.06% / 23.94%) and the bivariate patterns identified here — particularly the strength of categorical features over numeric ones — set up a natural classification project on this same dataset, with class imbalance handling as an explicit, pre-justified requirement rather than an afterthought.
 - **The `education` / `education_num` redundancy** flagged by the automated profiling report should be resolved before any modelling stage, by retaining only one of the two encodings, to avoid artificially inflating feature importance or introducing multicollinearity.
 - **Capital gain and capital loss zero-inflation** (91.7% and 95.3% zeros respectively) would benefit from being modelled as a two-part feature — a binary "has capital activity" flag alongside the continuous amount — rather than as raw continuous variables, an approach well suited to a future feature engineering or model interpretability project.
-- **The `fg-data-profiling` Alerts panel** also flagged high imbalance in `race` and `native_country`; this is a useful early input to any future examination to determine if model performance is consistent across demographic subgroups.  This is a key consideration regarding AI ethics anf fairness.
+- **The `fg-data-profiling` Alerts panel** also flagged high imbalance in `race` and `native_country`; this was a useful early input to the [Fairness Audit](/fairness-audit/) project, which examines whether the trained MLP's performance is consistent across demographic subgroups — by sex and by all five published race categories — and reports where groups are too small to measure reliably, rather than pooling them (`native_country` remains unexamined). This is a key consideration regarding AI ethics and fairness, and the audit provides supporting evidence for the commitments made on the [Ethics in Applied Data Science](/data-science-ethics/) page.
+
 
 ## Python code:
 You can view the full Python script used for the analysis here: 
